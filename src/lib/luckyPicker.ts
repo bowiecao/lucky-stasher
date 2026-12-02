@@ -37,7 +37,8 @@
  *                                 (shown + PRIOR_TRIALS)
  *
  *   multiplier(t) = clamp(1 + LEARNING_RATE · (engagement(t) − BASELINE), MIN_MULT, MAX_MULT)
- *   weight(t)     = prior(t) · multiplier(t)
+ *   weight(t)     = prior(t) · multiplier(t)   (× SPECIAL_TIER_BOOST for big/special
+ *                                               prizes when special-occasion mode is on)
  *
  * "Came back" is weighted highest because repeat bookings are the business
  * goal. The PRIOR_* terms are Bayesian-style smoothing so one lucky share
@@ -65,6 +66,8 @@ export const LEARNING_RATE = 0.8
 export const MIN_MULT = 0.25
 export const MAX_MULT = 3
 export const EXPLORE_RATE = 0.1
+/** In special-occasion mode, big/special-tier prizes get their weight multiplied by this. */
+export const SPECIAL_TIER_BOOST = 4
 
 // ─── Reward catalogue ───────────────────────────────────────────────────────
 
@@ -170,13 +173,14 @@ export function engagementOf(s: RewardStats): number {
   return (s.claimed + 3 * s.cameBack + 2 * s.shared + PRIOR_SUCCESS) / (s.shown + PRIOR_TRIALS)
 }
 
-export function learnedWeights(state: LearningState, eligible: RewardType[] = REWARD_TYPES): LearnedWeight[] {
+export function learnedWeights(state: LearningState, eligible: RewardType[] = REWARD_TYPES, specialOccasion = false): LearnedWeight[] {
   const rows = REWARD_TYPES.map((type) => {
     const stats = state.stats[type]
     const engagement = engagementOf(stats)
     const multiplier = clamp(1 + LEARNING_RATE * (engagement - BASELINE), MIN_MULT, MAX_MULT)
     const prior = REWARDS[type].prior
-    return { type, prior, engagement, multiplier, weight: prior * multiplier, share: 0, eligible: eligible.includes(type), stats }
+    const boost = specialOccasion && REWARDS[type].tier !== 'standard' ? SPECIAL_TIER_BOOST : 1
+    return { type, prior, engagement, multiplier, weight: prior * multiplier * boost, share: 0, eligible: eligible.includes(type), stats }
   })
   const total = rows.filter((r) => r.eligible).reduce((a, r) => a + r.weight, 0) || 1
   return rows.map((r) => ({ ...r, share: r.eligible ? r.weight / total : 0 }))
@@ -288,7 +292,7 @@ export function pickLucky(input: PickerInput, state: LearningState): PickResult 
     if (tier === 'big') return input.specialOccasion || score >= BIG_PRIZE_SCORE
     return input.specialOccasion // 'special' tier
   })
-  const weights = learnedWeights(state, eligible)
+  const weights = learnedWeights(state, eligible, input.specialOccasion)
 
   const base: PickResult = {
     id: `pick_${Date.now().toString(36)}${Math.floor(rng() * 1e6).toString(36)}`,

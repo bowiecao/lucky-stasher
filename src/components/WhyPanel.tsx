@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  BASELINE, EXPLORE_RATE, LEARNING_RATE, PRIOR_SUCCESS, PRIOR_TRIALS, REWARDS, learnedWeights, pct,
+  BASELINE, EXPLORE_RATE, LEARNING_RATE, PRIOR_SUCCESS, PRIOR_TRIALS, REWARDS, SPECIAL_TIER_BOOST, learnedWeights, pct,
   type PickResult,
 } from '../lib/luckyPicker'
 import { actions, useStore } from '../lib/store'
@@ -10,7 +10,7 @@ export default function WhyPanel({ pick, defaultOpen = false }: { pick: PickResu
   const [open, setOpen] = useState(defaultOpen)
   const learning = useStore((s) => s.learning)
   const eligible = pick.weights.filter((w) => w.eligible).map((w) => w.type)
-  const live = learnedWeights(learning, eligible)
+  const live = learnedWeights(learning, eligible, pick.specialOccasion)
   const maxW = Math.max(...live.map((w) => w.weight), 0.01)
   const maxPts = Math.max(...pick.factors.map((f) => Math.abs(f.points)), 1)
 
@@ -105,7 +105,7 @@ export default function WhyPanel({ pick, defaultOpen = false }: { pick: PickResu
               </table>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
-              engagement = (claimed + 3·came back + 2·shared + {PRIOR_SUCCESS}) ÷ (shown + {PRIOR_TRIALS}); multiplier = 1 + {LEARNING_RATE}·(engagement − {BASELINE}); weight = prior × multiplier.
+              engagement = (claimed + 3·came back + 2·shared + {PRIOR_SUCCESS}) ÷ (shown + {PRIOR_TRIALS}); multiplier = 1 + {LEARNING_RATE}·(engagement − {BASELINE}); weight = prior × multiplier{pick.specialOccasion && <> × {SPECIAL_TIER_BOOST} for jackpot prizes (special occasion)</>}.
               Repeat bookings count most. Weights update live as outcomes arrive and persist in this browser.
             </p>
           </section>

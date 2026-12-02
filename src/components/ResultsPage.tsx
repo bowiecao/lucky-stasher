@@ -6,6 +6,8 @@ import { BackLink, Card, Stars, Stepper } from './ui'
 
 type Sort = 'recommended' | 'distance' | 'price' | 'rating'
 
+const PIN_SLOTS: [number, number][] = [[30, 22], [68, 30], [22, 55], [55, 58], [80, 72], [40, 82]]
+
 /** A stylised, fake map — no real map provider in the demo. */
 function MiniMap({ points, active }: { points: Stashpoint[]; active?: string }) {
   return (
@@ -18,8 +20,7 @@ function MiniMap({ points, active }: { points: Stashpoint[]; active?: string }) 
         <rect x="8" y="70" width="14" height="16" rx="2" fill="#cfe8d6" />
       </svg>
       {points.map((p, i) => {
-        const x = 12 + ((i * 37 + p.distanceKm * 13) % 76)
-        const y = 14 + ((i * 23 + p.distanceKm * 29) % 70)
+        const [x, y] = PIN_SLOTS[i % PIN_SLOTS.length]
         const on = p.id === active
         return (
           <span
@@ -86,7 +87,7 @@ export default function ResultsPage({ search, onBack, onPick }: { search: Search
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       {p.tags.map((t) => (
-                        <span key={t} className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${t === 'Stasher Pick' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{t}</span>
+                        <span key={t} className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${t === 'Top Pick' ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'}`}>{t}</span>
                       ))}
                     </div>
                     <p className="mt-1 truncate font-bold group-hover:text-brand-700">{p.name}</p>
