@@ -92,12 +92,12 @@ export interface PrizeDef {
 
 export const PRIZES: Record<PrizeType, PrizeDef> = {
   hour_now: { type: 'hour_now', moment: 'before', title: 'A free extra hour', subtitle: 'Pick up 1 hour later on this booking — on us.', emoji: '⏰', pool: 'everyday', prior: 1, applies: 'this_booking', extraHour: true },
-  pct10_now: { type: 'pct10_now', moment: 'before', title: '10% off this booking', subtitle: 'Taken off your total right now.', emoji: '🎟️', pool: 'everyday', prior: 1, applies: 'this_booking', pctOff: 10 },
-  pct20_now: { type: 'pct20_now', moment: 'before', title: '20% off this booking', subtitle: 'Taken off your total right now.', emoji: '💸', pool: 'everyday', prior: 0.6, applies: 'this_booking', pctOff: 20 },
-  free_now: { type: 'free_now', moment: 'before', title: 'This stash is FREE', subtitle: 'Your bag storage is on us today.', emoji: '🎁', pool: 'jackpot', prior: 0.2, applies: 'this_booking', pctOff: 100 },
+  pct10_now: { type: 'pct10_now', moment: 'before', title: '10% off this booking', subtitle: 'Taken off your whole total right now.', emoji: '🎟️', pool: 'everyday', prior: 1, applies: 'this_booking', pctOff: 10 },
+  pct20_now: { type: 'pct20_now', moment: 'before', title: '20% off this booking', subtitle: 'Taken off your whole total right now.', emoji: '💸', pool: 'everyday', prior: 0.6, applies: 'this_booking', pctOff: 20 },
+  free_now: { type: 'free_now', moment: 'before', title: 'This stash is FREE', subtitle: 'Your whole booking is on us today — fees included.', emoji: '🎁', pool: 'jackpot', prior: 0.2, applies: 'this_booking', pctOff: 100 },
   pct10_next: { type: 'pct10_next', moment: 'after', title: '10% off your next stash', subtitle: 'Saved to My prizes — applied automatically next time.', emoji: '🎟️', pool: 'everyday', prior: 1, applies: 'next_booking', pctOff: 10 },
   pct20_next: { type: 'pct20_next', moment: 'after', title: '20% off your next stash', subtitle: 'Saved to My prizes — applied automatically next time.', emoji: '💸', pool: 'everyday', prior: 0.6, applies: 'next_booking', pctOff: 20 },
-  free_next: { type: 'free_next', moment: 'after', title: 'Your next stash is FREE', subtitle: 'Bag storage on us next time you book.', emoji: '🎁', pool: 'jackpot', prior: 0.25, applies: 'next_booking', pctOff: 100 },
+  free_next: { type: 'free_next', moment: 'after', title: 'Your next stash is FREE', subtitle: 'Your whole next booking is on us — fees included.', emoji: '🎁', pool: 'jackpot', prior: 0.25, applies: 'next_booking', pctOff: 100 },
   free_month: { type: 'free_month', moment: 'after', title: 'A free month of stashing', subtitle: 'Lucky Week jackpot — 30 days of free storage.', emoji: '🏆', pool: 'occasion', prior: 0.25, applies: 'prize' },
   branded_tote: { type: 'branded_tote', moment: 'after', title: 'Limited-edition Stasher tote', subtitle: 'Lucky Week prize — posted to you.', emoji: '👜', pool: 'occasion', prior: 0.5, applies: 'prize' },
 }

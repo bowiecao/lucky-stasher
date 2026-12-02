@@ -23,9 +23,10 @@ export const billableDays = (s: SearchParams) => Math.max(1, Math.ceil(durationH
 export function quote(s: SearchParams, p: Stashpoint, bags: BagCounts, discountPct = 0) {
   const days = billableDays(s)
   const storage = round2(BAG_SIZES.reduce((a, b) => a + bagPrice(p, b.key) * bags[b.key], 0) * days)
-  const discount = round2((storage * discountPct) / 100)
   const fees = bagCount(bags) > 0 ? BOOKING_FEE : 0
-  return { days, storage, fees, discount, total: round2(storage - discount + fees) }
+  // Lucky Stash % prizes apply to the whole order: storage + booking & guarantee fees.
+  const discount = round2(((storage + fees) * discountPct) / 100)
+  return { days, storage, fees, discount, total: round2(storage + fees - discount) }
 }
 
 export const round2 = (n: number) => Math.round(n * 100) / 100
