@@ -173,8 +173,8 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
               <div className="flex justify-between"><dt className="text-gray-600">Booking & guarantee fees</dt><dd className="font-semibold text-gray-900">{money(q.fees, cur)}</dd></div>
               {(showNow || (savedPrize && !nowPrize)) && (pctOff > 0 || extraHour) && (
                 <div className="-mx-2 flex justify-between rounded-lg bg-gold-50 px-2 py-1.5 ring-1 ring-gold-400/50 animate-fade-up">
-                  <dt className="flex items-center gap-1.5 font-semibold text-blue-950"><Clover className="h-4 w-4 text-green-600" /> Lucky Stash · {extraHour ? 'extra hour' : `${pctOff}% off`}</dt>
-                  <dd className="font-semibold text-blue-950">{extraHour ? 'Free' : `−${money(q.discount, cur)}`}</dd>
+                  <dt className="flex items-center gap-1.5 font-semibold text-blue-950"><Clover className="h-4 w-4 text-green-600" /> Lucky Stash · {extraHour ? 'later pick-up' : `${pctOff}% off`}</dt>
+                  <dd className="font-semibold text-blue-950">{extraHour ? '+1 hour' : `−${money(q.discount, cur)}`}</dd>
                 </div>
               )}
               <div className="flex justify-between border-t border-gray-200 pt-3 text-base"><dt className="font-bold text-gray-900">Total</dt><dd className="font-bold text-gray-900">{money(q.total, cur)}</dd></div>
