@@ -25,19 +25,14 @@ interface Nav {
 const NavCtx = createContext<Nav>({ go: () => {}, openAdmin: () => {} })
 export const useNav = () => useContext(NavCtx)
 
-export function defaultSearch(): SearchParams {
-  const d = new Date()
-  d.setDate(d.getDate() + 1)
-  const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  return { city: 'London', dropOff: `${day}T11:00`, pickUp: `${day}T16:00`, bags: 1 }
-}
-
 export default function App() {
   const [view, setView] = useState<View>({ name: 'home' })
   const [admin, setAdmin] = useState<{ open: boolean; tab: AdminTab }>({ open: false, tab: 'controls' })
   const special = useStore((s) => s.settings.specialOccasion)
 
-  useEffect(() => window.scrollTo({ top: 0 }), [view.name])
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [view.name])
 
   const nav: Nav = {
     go: setView,

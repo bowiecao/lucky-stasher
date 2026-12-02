@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { defaultSearch, useNav } from '../App'
+import { useNav } from '../App'
+import { defaultSearch } from '../lib/search'
 import { POPULAR } from '../lib/data'
 import { PRIZES } from '../lib/luckyPicker'
 import { actions, useStore } from '../lib/store'

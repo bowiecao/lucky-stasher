@@ -17,11 +17,12 @@ function burst(special: boolean) {
 }
 
 /** Silver scratch-off foil drawn on a canvas; scratch with mouse/finger. */
-function Foil({ onDone }: { onDone: () => void }) {
+function Foil({ onDone, label }: { onDone: () => void; label: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const down = useRef(false)
   const moves = useRef(0)
   const done = useRef(false)
+  const last = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     const c = ref.current!
@@ -41,18 +42,24 @@ function Foil({ onDone }: { onDone: () => void }) {
     ctx.fillStyle = '#102a56'
     ctx.font = '22px "Francois One", sans-serif'
     ctx.textAlign = 'center'
-    ctx.fillText('Scratch here', w / 2, h / 2 + 8)
-  }, [])
+    ctx.fillText(label, w / 2, h / 2 + 8)
+  }, [label])
 
   function scratch(e: React.PointerEvent<HTMLCanvasElement>) {
     if (!down.current || done.current) return
     const c = ref.current!
     const r = c.getBoundingClientRect()
     const ctx = c.getContext('2d')!
+    const pt = { x: e.clientX - r.left, y: e.clientY - r.top }
     ctx.globalCompositeOperation = 'destination-out'
+    // Stroke from the previous point so fast swipes clear a continuous line, not dots.
+    ctx.lineWidth = 44
+    ctx.lineCap = 'round'
     ctx.beginPath()
-    ctx.arc(e.clientX - r.left, e.clientY - r.top, 22, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.moveTo((last.current ?? pt).x, (last.current ?? pt).y)
+    ctx.lineTo(pt.x + 0.01, pt.y)
+    ctx.stroke()
+    last.current = pt
     if (++moves.current % 10 === 0) {
       const data = ctx.getImageData(0, 0, c.width, c.height).data
       let clear = 0, n = 0
@@ -65,9 +72,9 @@ function Foil({ onDone }: { onDone: () => void }) {
     <canvas
       ref={ref}
       className="absolute inset-0 h-full w-full cursor-pointer touch-none rounded-xl"
-      onPointerDown={(e) => { down.current = true; scratch(e) }}
-      onPointerUp={() => (down.current = false)}
-      onPointerLeave={() => (down.current = false)}
+      onPointerDown={(e) => { down.current = true; last.current = null; scratch(e) }}
+      onPointerUp={() => { down.current = false; last.current = null }}
+      onPointerLeave={() => { down.current = false; last.current = null }}
       onPointerMove={scratch}
       aria-label="Scratch card foil"
     />
@@ -78,12 +85,23 @@ function Foil({ onDone }: { onDone: () => void }) {
  * A Lucky Stash scratch card. The draw has already happened (like a real
  * ticket, the result is printed before you scratch) — scratching reveals it.
  */
-export default function ScratchCard({ draw, headline, winActions }: { draw: Draw; headline: string; winActions?: ReactNode }) {
+/**
+ * `autoReveal`: the card reveals itself after a short beat (used AFTER payment);
+ * otherwise the customer scratches it (used BEFORE payment).
+ */
+export default function ScratchCard({ draw, headline, winActions, autoReveal = false }: { draw: Draw; headline: string; winActions?: ReactNode; autoReveal?: boolean }) {
   const revealed = useStore((s) => !!s.revealed[draw.id])
   const [fading, setFading] = useState(false)
   const prize = draw.prize ? PRIZES[draw.prize] : undefined
   const jackpot = prize && prize.pool !== 'everyday'
   const inDraw = draw.weights.filter((w) => w.eligible)
+
+  useEffect(() => {
+    if (!autoReveal || revealed) return
+    const t = setTimeout(reveal, 1200)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoReveal, revealed])
 
   function reveal() {
     if (revealed || fading) return
@@ -130,12 +148,12 @@ export default function ScratchCard({ draw, headline, winActions }: { draw: Draw
         </div>
         {!revealed && (
           <div className={`absolute inset-0 transition-opacity duration-300 ${fading ? 'opacity-0' : ''}`}>
-            <Foil onDone={reveal} />
+            <Foil onDone={reveal} label={autoReveal ? 'Revealing…' : 'Scratch here'} />
           </div>
         )}
       </div>
 
-      {!revealed ? (
+      {!revealed ? (autoReveal ? null :
         <button onClick={reveal} className="mt-2 w-full text-center text-xs font-semibold text-blue-600 hover:underline">Scratch for me</button>
       ) : draw.won ? (
         <div className="mt-3">{winActions}</div>

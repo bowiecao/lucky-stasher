@@ -48,7 +48,7 @@ export default function ConfirmationPage({ bookingId }: { bookingId: string }) {
           <div><dt className="text-gray-500">Drop-off</dt><dd className="font-semibold text-gray-900">{fmtWindow(booking.search.dropOff)}</dd></div>
           <div>
             <dt className="text-gray-500">Pick-up</dt>
-            <dd className="font-semibold text-gray-900">{fmtWindow(localValue(pickUp))}{booking.extraHour && <span className="ml-1.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">+1h free</span>}</dd>
+            <dd className="font-semibold text-gray-900">{fmtWindow(localValue(pickUp))}{booking.extraHour && <span className="ml-1.5 whitespace-nowrap rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">+1h free</span>}</dd>
           </div>
           <div><dt className="text-gray-500">Bags</dt><dd className="font-semibold text-gray-900">{bagsSummary(booking.bags)}</dd></div>
           <div className="sm:col-span-2">
@@ -72,7 +72,8 @@ export default function ConfirmationPage({ bookingId }: { bookingId: string }) {
           ) : (
             <ScratchCard
               draw={draw}
-              headline="Scratch to win something for your next stash"
+              autoReveal
+              headline="Your Lucky Stash draw — for your next stash"
               winActions={
                 <div className="flex gap-2">
                   {saved?.status === 'won'

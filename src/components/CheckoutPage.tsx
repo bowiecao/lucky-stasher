@@ -112,7 +112,7 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
               <div><dt className="text-gray-500">Drop-off</dt><dd className="font-semibold text-gray-900">{fmtWindow(search.dropOff)}</dd></div>
               <div>
                 <dt className="text-gray-500">Pick-up</dt>
-                <dd className="font-semibold text-gray-900">{fmtWindow(showNow && extraHour ? pickUpPlusLocal : search.pickUp)}{showNow && extraHour && <span className="ml-1.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">+1h free</span>}</dd>
+                <dd className="font-semibold text-gray-900">{fmtWindow(showNow && extraHour ? pickUpPlusLocal : search.pickUp)}{showNow && extraHour && <span className="ml-1.5 whitespace-nowrap rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">+1h free</span>}</dd>
               </div>
               <div><dt className="text-gray-500">No. of bags</dt><dd className="font-semibold text-gray-900">{bagsSummary(bags)}</dd></div>
             </dl>

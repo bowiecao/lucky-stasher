@@ -50,7 +50,7 @@ The page structure, copy and price model come from the snapshots of the live boo
    - Pay step: Quick Pay or Card, then **Pay £x**.
    - 🍀 **Before-booking ticket** (when the picker chooses *before*): a "Try your luck on this booking" scratch card appears at the top of checkout. A win is applied to this order's price right away. Otherwise, the price summary carries a quiet hint: *"You might be lucky today. Some bookings get a Lucky Stash scratch card."*
 5. **Confirmation:** "You're all set" with the booking ID.
-   - **After-booking ticket** (when the picker chooses *after*): a "Scratch to win something for your next stash" card. If it wins, you get **Claim prize** and **Share your luck**. If it loses, it says *"Not this time — maybe your next stash."*
+   - **After-booking ticket** (when the picker chooses *after*): a "Your Lucky Stash draw — for your next stash" card. It **reveals itself automatically**; there's nothing to scratch. If it wins, you get **Claim prize** and **Share your luck**. If it loses, it says *"Not this time — maybe your next stash."*
    - A small "How was this picked?" link opens the admin drawer.
    - The page also shows the "Next step: Get the Stasher App" panel.
 6. **My bookings** (header link): lists each booking with its Lucky Stash outcome (won at checkout, won after booking, or not this time), plus **My prizes**, which lists any prizes waiting for your next stash.
@@ -99,7 +99,7 @@ Lucky Stash works like a **lottery (a scratch card)**, not a loyalty scheme. The
 
    During Lucky Week, jackpot and occasion prizes get 4× weight.
 
-The result is fixed when the ticket is issued, just like a printed scratch card. Scratching it (with the mouse or a finger, or the "Scratch for me" button) reveals that result. At checkout, the price only changes once you've scratched.
+The result is fixed when the ticket is issued, just like a printed scratch card. **Before payment** the customer scratches the card (mouse or finger, or the "Scratch for me" button). **After payment** the card reveals itself automatically after a short beat. At checkout, the price only changes once you've scratched.
 
 **Learning signals.** Learning is saved to `localStorage`, so it carries over to the next visit.
 - shown
@@ -128,7 +128,7 @@ These are in `docs/screenshots/`.
 | Search · results + map · stashpoint | `01-search.png`, `02-results-map.png`, `03-stashpoint.png` |
 | **Before** booking: ticket at checkout (unscratched / mid-scratch / win applied to price) | `04-checkout-before-ticket.png`, `05-checkout-before-scratching.png`, `06-checkout-before-win-applied.png` |
 | Confirmation recap of a before-payment win | `07-confirmation-before-recap.png` |
-| **After** booking: ticket on confirmation, then the **losing** state | `08-confirmation-after-ticket.png`, `09-losing-state.png` |
+| **After** booking: card revealing itself on confirmation, then the **losing** state | `08-confirmation-after-revealing.png`, `09-losing-state.png` |
 | After booking: win for the next stash | `10-confirmation-after-win.png` |
 | Admin drawer (Why / Learning / Controls) | `11-admin-why-this-pick.png`, `12-admin-learning.png`, `13-admin-controls.png` |
 | My bookings + My prizes, email receipt | `14-my-bookings.png`, `15-receipt-email.png` |
