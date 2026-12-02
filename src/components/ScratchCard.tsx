@@ -5,11 +5,11 @@ import { actions, useStore } from '../lib/store'
 import { Clover } from './ui'
 
 function burst(special: boolean) {
-  const clover = confetti.shapeFromText({ text: '🍀', scalar: 2 })
   const colors = special ? ['#fac514', '#e7a808', '#ffffff', '#1570ef'] : ['#1570ef', '#102a56', '#fac514', '#e41b54', '#53b1fd']
   const base = { origin: { y: 0.6 }, colors, disableForReducedMotion: true }
   confetti({ ...base, particleCount: 110, spread: 80, startVelocity: 45 })
-  confetti({ ...base, particleCount: 24, spread: 100, scalar: 2, shapes: [clover] })
+  // Gold coins + lucky-green bits as vector circles (emoji sprites rendered as white boxes on iOS).
+  confetti({ ...base, particleCount: 30, spread: 100, scalar: 1.4, shapes: ['circle'], colors: ['#fac514', '#e7a808', '#fac514', '#22a45d'] })
   setTimeout(() => {
     confetti({ ...base, particleCount: 50, angle: 60, spread: 60, origin: { x: 0, y: 0.7 } })
     confetti({ ...base, particleCount: 50, angle: 120, spread: 60, origin: { x: 1, y: 0.7 } })
