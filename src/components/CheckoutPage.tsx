@@ -6,6 +6,7 @@ import { HOUR, bagsSummary, fmtWindow, money, quote } from '../lib/pricing'
 import { DEMO_CUSTOMER, actions, useStore } from '../lib/store'
 import type { BagCounts, Customer, SearchParams, Stashpoint } from '../lib/types'
 import ScratchCard from './ScratchCard'
+import ShareLuck from './ShareLuck'
 import { ArrowLeft, CardIcon, Clover, Crown, InfoIcon, ShieldIcon, Star, btn } from './ui'
 
 const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100'
@@ -86,7 +87,7 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
               winActions={
                 <div className="flex items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
                   <span className="font-semibold">✓ Applied to this booking</span>
-                  <button onClick={() => actions.share(draw.id)} className="text-xs font-semibold text-blue-600 hover:underline">Share your luck</button>
+                  <ShareLuck draw={draw} className="text-xs font-semibold text-blue-600 hover:underline" />
                 </div>
               }
             />

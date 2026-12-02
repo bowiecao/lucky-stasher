@@ -4,6 +4,7 @@ import { PRIZES } from '../lib/luckyPicker'
 import { HOUR, bagsSummary, fmtWindow, money } from '../lib/pricing'
 import { actions, useStore } from '../lib/store'
 import ScratchCard from './ScratchCard'
+import ShareLuck from './ShareLuck'
 import { CheckIcon, Clover, MailIcon, btn } from './ui'
 
 const localValue = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:00`
@@ -13,7 +14,6 @@ export default function ConfirmationPage({ bookingId }: { bookingId: string }) {
   const booking = useStore((s) => s.bookings.find((b) => b.id === bookingId))
   const draw = useStore((s) => (booking?.drawId ? s.draws[booking.drawId] : undefined))
   const prizes = useStore((s) => s.prizes)
-  const shared = useStore((s) => (draw ? !!s.shared[draw.id] : false))
   const moment = booking?.timing.moment
 
   // AFTER-payment ticket: issue it on arrival (with a short "printing" beat).
@@ -79,7 +79,7 @@ export default function ConfirmationPage({ bookingId }: { bookingId: string }) {
                   {saved?.status === 'won'
                     ? <button onClick={() => actions.savePrize(saved.id)} className={`${btn.cta} flex-1 py-3`}>Claim prize</button>
                     : <span className="flex-1 rounded-full bg-green-50 py-3 text-center text-sm font-semibold text-green-700">✓ Saved to My prizes</span>}
-                  <button onClick={() => actions.share(draw.id)} className={btn.outline}>{shared ? '✓ Shared' : 'Share your luck'}</button>
+                  <ShareLuck draw={draw} className={`${btn.outline} h-full`} />
                 </div>
               }
             />
