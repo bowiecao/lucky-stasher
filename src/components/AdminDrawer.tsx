@@ -57,7 +57,7 @@ export default function AdminDrawer({ open, tab, setTab, onClose }: { open: bool
                   ))}
                 </div>
               </div>
-              <button onClick={() => confirm('Reset all demo bookings, prizes and learned weights?') && actions.resetDemo()} className="w-full rounded-lg border border-white/15 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Reset demo data</button>
+              <button onClick={() => confirm('Reset all demo bookings, prizes, learned weights and demo settings to their defaults?') && actions.resetDemo()} className="w-full rounded-lg border border-white/15 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">Reset demo data</button>
               <p className="pt-2 text-xs text-gray-400">Picker logic: <code className="text-gray-300">src/lib/luckyPicker.ts</code>. All data is synthetic and stored in this browser.</p>
             </div>
           )}

@@ -109,6 +109,8 @@ The result is fixed when the ticket is issued, just like a printed scratch card.
 
 ## Demo admin (corner button)
 
+**Out of the box** (and after **Reset demo data**) the demo starts with Special occasion mode **on**, Always lucky **on**, and Ticket timing set to **Before pay**. You can change all three in the drawer.
+
 The demo controls are kept out of the product UI. Click the small **⚙ Demo** button in the bottom-right corner to open the **Lucky Stash admin** drawer. It has three tabs:
 
 - **Controls:**

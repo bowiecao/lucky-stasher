@@ -41,7 +41,8 @@ export interface AppState {
   learning: LearningState
 }
 
-const KEY = 'lucky-stasher:v3'
+// v4: new out-of-the-box demo settings — bumping the key gives every browser the new defaults.
+const KEY = 'lucky-stasher:v4'
 
 /** Synthetic demo customer used to prefill checkout. */
 export const DEMO_CUSTOMER: Customer = {
@@ -53,7 +54,8 @@ export const DEMO_CUSTOMER: Customer = {
 
 function initial(): AppState {
   return {
-    settings: { specialOccasion: false, forceLucky: false, forceMoment: 'ai' },
+    // Out-of-the-box demo settings (changeable in the Demo admin drawer).
+    settings: { specialOccasion: true, forceLucky: true, forceMoment: 'before' },
     bookings: [], draws: {}, revealed: {}, shared: {}, prizes: [], learning: emptyLearning(),
   }
 }
@@ -213,7 +215,8 @@ export const actions = {
     return last
   },
 
+  /** Back to a fresh demo, including the default Demo admin settings. */
   resetDemo() {
-    set({ ...initial(), settings: state.settings })
+    set(initial())
   },
 }
