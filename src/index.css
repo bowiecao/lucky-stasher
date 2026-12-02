@@ -1,23 +1,70 @@
 @import "tailwindcss";
 
+/*
+ * Stasher design tokens — taken from stasher.com's :root CSS variables
+ * (blue / gray / gold / red / green / purple scales), fonts (Francois One
+ * display + Inter UI) and component shapes (pill inputs & CTAs, 12px cards).
+ * Every component uses these tokens; Lucky Stash accents (gold + clover) sit on top.
+ */
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fadf;
-  --color-brand-200: #a6f4c5;
-  --color-brand-300: #6ce9a6;
-  --color-brand-400: #32d583;
-  --color-brand-500: #12b76a;
-  --color-brand-600: #039855;
-  --color-brand-700: #027a48;
-  --color-brand-800: #05603a;
-  --color-brand-900: #054f31;
-  --color-ink: #10231a;
-  --color-gold-400: #fbbf24;
-  --color-gold-500: #f59e0b;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Francois One", system-ui, -apple-system, sans-serif;
+
+  /* Stasher blues */
+  --color-blue-25: #f5faff;
+  --color-blue-50: #f0f8ff;
+  --color-blue-100: #d1e9ff;
+  --color-blue-200: #b3deff;
+  --color-blue-300: #85caff;
+  --color-blue-400: #53b1fd;
+  --color-blue-500: #2e91fa;
+  --color-blue-600: #1570ef; /* primary / links / map markers */
+  --color-blue-700: #175cd3;
+  --color-blue-800: #1849aa;
+  --color-blue-900: #194185; /* headings */
+  --color-blue-950: #102a56; /* navy — logo, dark buttons */
+  --color-blue-975: #0a1833;
+
+  /* Stasher grays */
+  --color-gray-25: #fcfcfd;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f7;
+  --color-gray-200: #eaecf0;
+  --color-gray-300: #d0d5dd;
+  --color-gray-400: #98a2b3;
+  --color-gray-500: #667085;
+  --color-gray-600: #475466;
+  --color-gray-700: #354155;
+  --color-gray-800: #1d2939;
+  --color-gray-900: #101828;
+
+  /* CTA red-pink ("Show available storage", "Book", "Pay") */
+  --color-cta: #e41b54;
+  --color-cta-hover: #c11048;
+  --color-red-50: #fff0f2;
+
+  /* Gold — Stasher Picks crown; also the Lucky Stash accent */
+  --color-gold-50: #fffaeb;
+  --color-gold-100: #fef0c7;
+  --color-gold-400: #fac514;
+  --color-gold-500: #e7a808;
+  --color-gold-600: #c88304;
+  --color-gold-700: #a25c07;
+
+  --color-green-50: #edfdf2;
+  --color-green-500: #16b163;
+  --color-green-600: #079253;
+  --color-green-700: #087243;
+  --color-purple-50: #ebeaf6;
+  --color-purple-700: #6a43c7;
+  --color-orange-700: #b54708;
+
+  --radius-card: 0.75rem;
+  --shadow-card: 0 1px 2px #2124290a, 0 8px 24px #2124290f;
+  --shadow-map: 0 0 0.25rem 0 #0000000d, 0 0 0.5rem 0 #0000001a, 0 0 1.5rem 0 #00000014;
 }
 
-html, body { background: #f6f8f7; color: var(--color-ink); }
+html, body { background: #fff; color: var(--color-gray-900); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 /* ---------- Lucky Stash reveal animations ---------- */
@@ -37,27 +84,18 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   60% { transform: translateY(-8px) scale(1.04); opacity: 1; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
 }
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-@keyframes spin-slow { to { transform: rotate(360deg); } }
-@keyframes fade-up {
-  from { transform: translateY(8px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes fade-up { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 .animate-wiggle { animation: wiggle 0.9s ease-in-out infinite; }
 .animate-lid-off { animation: lid-off 0.7s cubic-bezier(.5,-0.3,.7,1) forwards; }
 .animate-card-up { animation: card-up 0.7s cubic-bezier(.2,.9,.3,1.2) forwards; }
 .animate-float { animation: float 3s ease-in-out infinite; }
-.animate-spin-slow { animation: spin-slow 12s linear infinite; }
 .animate-fade-up { animation: fade-up 0.35s ease-out both; }
+.animate-slide-in { animation: slide-in 0.25s ease-out both; }
 .shimmer {
-  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%);
   background-size: 200% 100%;
   animation: shimmer 2.4s linear infinite;
 }

@@ -1,4 +1,6 @@
-export type StashType = 'Café' | 'Shop' | 'Hotel' | 'Convenience store' | 'Bar'
+export type StashType = 'Hotel' | 'Shop' | 'Café' | 'Convenience store' | 'Bar' | 'Lockers'
+export type BagSize = 'xs' | 's' | 'm' | 'l'
+export type BagCounts = Record<BagSize, number>
 
 export interface Stashpoint {
   id: string
@@ -6,21 +8,34 @@ export interface Stashpoint {
   name: string
   type: StashType
   area: string
-  distanceKm: number
+  walkMins: number
   rating: number
-  reviews: number
-  pricePerBagDay: number
-  open: string
-  tags: string[]
-  emoji: string
-  hue: string // tailwind bg class for the thumbnail
+  reviews: string // e.g. "2500+"
+  /** Cheapest (extra-small) bag price per day. Other sizes derive from it. */
+  fromPrice: number
+  hours: string // e.g. "Open Till Late"
+  tags: string[] // purple/gold pills
+  picks?: boolean // "Stasher Picks" crown
+  closest?: boolean
+  fullyBooked?: boolean
+  /** Position on the illustrative map, in % of width/height. */
+  x: number
+  y: number
+  icon: string // emoji used as the host's logo tile
 }
 
 export interface SearchParams {
   city: string
-  dropOff: string // datetime-local value, e.g. "2026-12-03T10:00"
+  dropOff: string // datetime-local, e.g. "2026-12-03T10:00"
   pickUp: string
   bags: number
+}
+
+export interface Customer {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
 }
 
 export interface Booking {
@@ -28,11 +43,15 @@ export interface Booking {
   createdAt: string
   stashpoint: Stashpoint
   search: SearchParams
+  bags: BagCounts
   days: number
-  subtotal: number
+  storage: number // bag storage subtotal (before discount)
+  fees: number // booking + guarantee fees
   discount: number
   total: number
   currency: string
+  customer: Customer
+  payment: 'Card' | 'Quick Pay'
   /** Wallet reward (from a previous Lucky Stash) redeemed on this booking. */
   redeemedRewardId?: string
   /** Lucky Stash decision made for this booking (set on the confirmation screen). */

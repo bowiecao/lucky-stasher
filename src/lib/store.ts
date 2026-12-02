@@ -3,7 +3,7 @@
  * reloads so the Lucky Stash learning loop "remembers" between sessions.
  */
 import { useSyncExternalStore } from 'react'
-import type { Booking } from './types'
+import type { Booking, Customer } from './types'
 import {
   REWARDS, emptyLearning, pickLucky, recordOutcome, recordPick, simulateCustomers,
   type LearningState, type PickResult, type RewardType,
@@ -36,7 +36,15 @@ export interface AppState {
   learning: LearningState
 }
 
-const KEY = 'lucky-stasher:v1'
+const KEY = 'lucky-stasher:v2'
+
+/** Synthetic demo customer used to prefill checkout. */
+export const DEMO_CUSTOMER: Customer = {
+  firstName: 'Alex',
+  lastName: 'Traveller',
+  email: 'alex.traveller@example.com',
+  phone: '+44 7700 900123',
+}
 
 function initial(): AppState {
   return {
@@ -95,7 +103,7 @@ export const actions = {
   },
 
   createBooking(b: Omit<Booking, 'id' | 'createdAt'>): Booking {
-    const booking: Booking = { ...b, id: uid('bk').toUpperCase().replace('BK_', 'LS-'), createdAt: new Date().toISOString() }
+    const booking: Booking = { ...b, id: Math.random().toString(16).slice(2, 14).padEnd(12, '0'), createdAt: new Date().toISOString() }
     let learning = state.learning
     const wallet = state.wallet.map((w) => {
       let next = w
@@ -110,6 +118,12 @@ export const actions = {
     })
     set({ ...state, bookings: [...state.bookings, booking], wallet, learning })
     return booking
+  },
+
+  /** The existing pick for a booking, if the picker already ran (no side effects). */
+  runPickIfDecided(bookingId: string): PickResult | undefined {
+    const id = state.bookings.find((b) => b.id === bookingId)?.pickId
+    return id ? state.picks[id] : undefined
   },
 
   /** Run the Lucky Stash picker for a booking. Idempotent per booking. */
@@ -175,6 +189,15 @@ export const actions = {
 
   resetLearning() {
     set({ ...state, learning: emptyLearning() })
+  },
+
+  /** Most recent Lucky Stash decision (for the demo admin drawer). */
+  lastPick(s: AppState = state): PickResult | undefined {
+    for (let i = s.bookings.length - 1; i >= 0; i--) {
+      const id = s.bookings[i].pickId
+      if (id) return s.picks[id]
+    }
+    return undefined
   },
 
   resetDemo() {
