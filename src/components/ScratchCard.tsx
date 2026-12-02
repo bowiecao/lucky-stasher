@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import confetti from 'canvas-confetti'
-import { PRIZES, oneIn, type Draw } from '../lib/luckyPicker'
+import { PRIZES, type Draw } from '../lib/luckyPicker'
 import { actions, useStore } from '../lib/store'
 import { Clover } from './ui'
 
@@ -116,7 +116,6 @@ export default function ScratchCard({ draw, headline, winActions, autoReveal = f
     <div className="rounded-2xl border-2 border-dashed border-gold-400 bg-gradient-to-b from-gold-50 to-white p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.2em] text-gold-700"><Clover className="h-3.5 w-3.5 text-green-600" /> Lucky Stash · scratch card</p>
-        <p className="text-[11px] font-semibold text-gray-500">Odds {oneIn(draw.odds)}</p>
       </div>
       <h3 className="mt-1 font-display text-2xl leading-tight text-blue-950">{headline}</h3>
 
