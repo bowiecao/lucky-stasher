@@ -48,23 +48,23 @@ The page structure, copy and price model come from the snapshots of the live boo
 4. **Checkout:**
    - Confirm step: the booking summary with Edit booking, plus personal details for a synthetic customer.
    - Pay step: Quick Pay or Card, then **Pay £x**.
-   - 🍀 The price summary carries an understated hint: *"You might be lucky today. Some bookings unlock a little surprise after payment."*
+   - 🍀 **Before-booking ticket** (when the picker chooses *before*): a "Try your luck on this booking" scratch card appears at the top of checkout. A win is applied to this order's price right away. Otherwise, the price summary carries a quiet hint: *"You might be lucky today. Some bookings get a Lucky Stash scratch card."*
 5. **Confirmation:** "You're all set" with the booking ID.
-   - The **Lucky Stash** step opens a navy-and-gold gift box with confetti and the reward card, which has **Claim** and **Share** buttons.
+   - **After-booking ticket** (when the picker chooses *after*): a "Scratch to win something for your next stash" card. If it wins, you get **Claim prize** and **Share your luck**. If it loses, it says *"Not this time — maybe your next stash."*
    - A small "How was this picked?" link opens the admin drawer.
    - The page also shows the "Next step: Get the Stasher App" panel.
-6. **My bookings** (header link): your bookings plus a **Lucky Stash wallet** showing each reward's status (Unclaimed, Ready to use, Used).
-7. **Email receipt:** a mock-up of the confirmation email, with a Lucky Stash block showing the reward saved to the wallet.
-8. **Book again:** a claimed "% off next booking" reward triggers a "Welcome back" banner on search and a Lucky Stash discount line at checkout. That discount is the repeat-booking story.
+6. **My bookings** (header link): lists each booking with its Lucky Stash outcome (won at checkout, won after booking, or not this time), plus **My prizes**, which lists any prizes waiting for your next stash.
+7. **Email receipt:** a mock-up of the confirmation email. It includes a Lucky Stash block showing the prize applied to this booking, a prize saved for the next booking, or "not this time".
+8. **Book again:** a claimed "% off next stash" prize triggers a "Welcome back" banner on search and is applied automatically at checkout.
 
 ## Where the Lucky Stash logic lives
 
 | File | What |
 | --- | --- |
-| `src/lib/luckyPicker.ts` | **All of the picker logic.** Pure, commented functions: the luck score, the reward catalogue, learned weights (bandit), and the synthetic-customer simulator. The tunables are at the top. |
-| `src/lib/store.ts` | localStorage-backed mock backend: bookings, the reward wallet, picks, learning state, and the actions that feed outcomes into learning. |
+| `src/lib/luckyPicker.ts` | **All of the picker logic.** Pure, commented functions: who gets a ticket and when, the odds of winning plus the random draw, the prize catalogue, learned weights (bandit), and the synthetic-customer simulator. The tunables are at the top. |
+| `src/lib/store.ts` | localStorage-backed mock backend: bookings, the ticket/draw lifecycle, saved prizes, learning state, and the actions that feed outcomes into learning. |
 | `src/components/ScratchCard.tsx` | The scratch card (canvas foil, odds, prize list, win/lose faces, confetti). |
-| `src/components/WhyPanel.tsx` + `AdminDrawer.tsx` | "Why this pick?" score breakdown, learned weights, demo controls. |
+| `src/components/WhyPanel.tsx` + `AdminDrawer.tsx` | "Why this pick?" (who / when / win / prize), learned weights, demo controls. |
 
 ### How the picker decides
 
