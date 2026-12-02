@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNav } from '../App'
 import { currencyFor } from '../lib/data'
-import { REWARDS } from '../lib/luckyPicker'
-import { bagsSummary, fmtWindow, money, quote } from '../lib/pricing'
+import { PRIZES } from '../lib/luckyPicker'
+import { HOUR, bagsSummary, fmtWindow, money, quote } from '../lib/pricing'
 import { DEMO_CUSTOMER, actions, useStore } from '../lib/store'
 import type { BagCounts, Customer, SearchParams, Stashpoint } from '../lib/types'
+import ScratchCard from './ScratchCard'
 import { ArrowLeft, CardIcon, Clover, Crown, InfoIcon, ShieldIcon, Star, btn } from './ui'
 
 const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100'
@@ -15,18 +16,41 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
   const [customer, setCustomer] = useState<Customer>(DEMO_CUSTOMER)
   const [method, setMethod] = useState<'Card' | 'Quick Pay'>('Card')
   const [paying, setPaying] = useState(false)
-  const reward = useStore((s) => actions.activeDiscount(s))
+  const saved = useStore((s) => actions.activePrize(s))
   const special = useStore((s) => s.settings.specialOccasion)
   const cur = currencyFor(search.city)
-  const pctOff = reward ? REWARDS[reward.type].pctOff ?? 0 : 0
+  const base = quote(search, p, bags)
+  const order = { bookingValue: base.total, currency: cur, dropOffHour: new Date(search.dropOff).getHours() }
+
+  // The picker decides WHO gets a ticket and WHEN — once per checkout.
+  const [timing] = useState(() => actions.decideTiming(order))
+  const draw = useStore((s) => Object.values(s.draws).find((d) => d.timing.id === timing.id))
+  const revealed = useStore((s) => (draw ? !!s.revealed[draw.id] : false))
+  useEffect(() => {
+    actions.noteTiming(timing)
+    if (timing.moment === 'before') actions.drawFor(timing, order)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timing])
+
+  // Prize applied to THIS order: a before-payment win, or a prize saved from an earlier draw.
+  const nowPrize = draw?.won && draw.prize ? PRIZES[draw.prize] : undefined
+  const savedPrize = saved ? PRIZES[saved.type] : undefined
+  const showNow = !!nowPrize && revealed
+  // The price only changes once the card is scratched (no spoilers); at payment a win always applies.
+  const pctOff = (showNow ? nowPrize?.pctOff : undefined) ?? (nowPrize ? 0 : savedPrize?.pctOff ?? 0)
+  const extraHour = showNow && !!nowPrize?.extraHour
   const q = quote(search, p, bags, pctOff)
+  const paidQ = quote(search, p, bags, nowPrize?.pctOff ?? (nowPrize ? 0 : savedPrize?.pctOff ?? 0))
+  const pickUpPlus = new Date(new Date(search.pickUp).getTime() + HOUR)
+  const pickUpPlusLocal = `${pickUpPlus.getFullYear()}-${String(pickUpPlus.getMonth() + 1).padStart(2, '0')}-${String(pickUpPlus.getDate()).padStart(2, '0')}T${String(pickUpPlus.getHours()).padStart(2, '0')}:00`
 
   function pay() {
     setPaying(true)
     setTimeout(() => {
       const booking = actions.createBooking({
-        stashpoint: p, search, bags, days: q.days, storage: q.storage, fees: q.fees, discount: q.discount, total: q.total,
-        currency: cur, customer, payment: method, redeemedRewardId: reward?.id,
+        stashpoint: p, search, bags, days: paidQ.days, storage: paidQ.storage, fees: paidQ.fees, discount: paidQ.discount, total: paidQ.total,
+        currency: cur, customer, payment: method, usedPrizeId: nowPrize ? undefined : saved?.id,
+        timing, drawId: draw?.id, extraHour: !!nowPrize?.extraHour,
       })
       go({ name: 'confirmation', bookingId: booking.id })
     }, 1100)
@@ -54,6 +78,20 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
+          {/* Lucky Stash BEFORE payment: try your luck on THIS booking */}
+          {draw && timing.moment === 'before' && (
+            <ScratchCard
+              draw={draw}
+              headline="Try your luck on this booking"
+              winActions={
+                <div className="flex items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+                  <span className="font-semibold">✓ Applied to this booking</span>
+                  <button onClick={() => actions.share(draw.id)} className="text-xs font-semibold text-blue-600 hover:underline">Share your luck</button>
+                </div>
+              }
+            />
+          )}
+
           {/* Stashpoint + booking summary */}
           <section className="rounded-card border border-gray-200 bg-white p-5 shadow-card">
             {p.picks && <p className="mb-2 flex items-center gap-1.5 text-xs uppercase tracking-wide text-gray-700"><Crown /> Stasher Picks</p>}
@@ -72,7 +110,10 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
             </div>
             <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
               <div><dt className="text-gray-500">Drop-off</dt><dd className="font-semibold text-gray-900">{fmtWindow(search.dropOff)}</dd></div>
-              <div><dt className="text-gray-500">Pick-up</dt><dd className="font-semibold text-gray-900">{fmtWindow(search.pickUp)}</dd></div>
+              <div>
+                <dt className="text-gray-500">Pick-up</dt>
+                <dd className="font-semibold text-gray-900">{fmtWindow(showNow && extraHour ? pickUpPlusLocal : search.pickUp)}{showNow && extraHour && <span className="ml-1.5 rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-bold text-gold-700">+1h free</span>}</dd>
+              </div>
               <div><dt className="text-gray-500">No. of bags</dt><dd className="font-semibold text-gray-900">{bagsSummary(bags)}</dd></div>
             </dl>
           </section>
@@ -129,18 +170,18 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
             <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between"><dt className="text-gray-600">Storage spot · {q.days} day{q.days > 1 ? 's' : ''}</dt><dd className="font-semibold text-gray-900">{money(q.storage, cur)}</dd></div>
               <div className="flex justify-between"><dt className="text-gray-600">Booking & guarantee fees</dt><dd className="font-semibold text-gray-900">{money(q.fees, cur)}</dd></div>
-              {reward && (
+              {(showNow || (savedPrize && !nowPrize)) && (pctOff > 0 || extraHour) && (
                 <div className="-mx-2 flex justify-between rounded-lg bg-gold-50 px-2 py-1.5 ring-1 ring-gold-400/50 animate-fade-up">
-                  <dt className="flex items-center gap-1.5 font-semibold text-blue-950"><Clover className="h-4 w-4 text-green-600" /> Lucky Stash · {pctOff}% off</dt>
-                  <dd className="font-semibold text-blue-950">−{money(q.discount, cur)}</dd>
+                  <dt className="flex items-center gap-1.5 font-semibold text-blue-950"><Clover className="h-4 w-4 text-green-600" /> Lucky Stash · {extraHour ? 'extra hour' : `${pctOff}% off`}</dt>
+                  <dd className="font-semibold text-blue-950">{extraHour ? 'Free' : `−${money(q.discount, cur)}`}</dd>
                 </div>
               )}
               <div className="flex justify-between border-t border-gray-200 pt-3 text-base"><dt className="font-bold text-gray-900">Total</dt><dd className="font-bold text-gray-900">{money(q.total, cur)}</dd></div>
             </dl>
-            {reward && <p className="mt-2 text-xs text-gray-600">Reward from a previous Lucky Stash, applied automatically.</p>}
+            {savedPrize && !nowPrize && <p className="mt-2 text-xs text-gray-600">Prize from an earlier Lucky Stash draw, applied automatically.</p>}
 
             {step === 2 ? (
-              <button onClick={() => setStep(3)} className={`${btn.cta} mt-5 w-full`}>Go to payment</button>
+              <button onClick={() => { if (draw) actions.reveal(draw.id); setStep(3) }} className={`${btn.cta} mt-5 w-full`}>Go to payment</button>
             ) : (
               <button onClick={pay} disabled={paying} className={`${btn.cta} mt-5 w-full`}>
                 {paying ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Processing…</> : `Pay ${money(q.total, cur)}`}
@@ -148,11 +189,13 @@ export default function CheckoutPage({ search, stashpoint: p, bags }: { search: 
             )}
             <p className="mt-3 text-[11px] leading-snug text-gray-500">By continuing to payment, you accept the host’s and Stasher’s Terms & Conditions.</p>
 
-            {/* Lucky Stash: understated hint */}
-            <p className="mt-4 flex items-start gap-2 border-t border-dashed border-gray-200 pt-3 text-xs text-gray-600">
-              <Clover className="mt-px h-4 w-4 shrink-0 text-gold-500" />
-              <span>{special ? <><b className="text-gray-800">It’s Lucky Week</b> — more bookings than usual unlock a surprise after payment.</> : <><b className="text-gray-800">You might be lucky today.</b> Some bookings unlock a little surprise after payment.</>}</span>
-            </p>
+            {/* Lucky Stash: understated hint (when no ticket is shown here) */}
+            {timing.moment !== 'before' && (
+              <p className="mt-4 flex items-start gap-2 border-t border-dashed border-gray-200 pt-3 text-xs text-gray-600">
+                <Clover className="mt-px h-4 w-4 shrink-0 text-gold-500" />
+                <span>{special ? <><b className="text-gray-800">It’s Lucky Week</b> — more Lucky Stash scratch cards than usual today.</> : <><b className="text-gray-800">You might be lucky today.</b> Some bookings get a Lucky Stash scratch card.</>}</span>
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-3 rounded-card border border-blue-600 bg-blue-25 px-4 py-3 text-sm">

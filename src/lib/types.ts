@@ -1,3 +1,5 @@
+import type { TimingDecision } from './luckyPicker'
+
 export type StashType = 'Hotel' | 'Shop' | 'Café' | 'Convenience store' | 'Bar' | 'Lockers'
 export type BagSize = 'xs' | 's' | 'm' | 'l'
 export type BagCounts = Record<BagSize, number>
@@ -52,8 +54,12 @@ export interface Booking {
   currency: string
   customer: Customer
   payment: 'Card' | 'Quick Pay'
-  /** Wallet reward (from a previous Lucky Stash) redeemed on this booking. */
-  redeemedRewardId?: string
-  /** Lucky Stash decision made for this booking (set on the confirmation screen). */
-  pickId?: string
+  /** Prize saved from an earlier Lucky Stash draw, used on this booking. */
+  usedPrizeId?: string
+  /** The picker's WHO/WHEN decision for this booking's Lucky Stash ticket. */
+  timing: TimingDecision
+  /** The ticket drawn for this booking (before payment, or after on confirmation). */
+  drawId?: string
+  /** A "free extra hour" prize won before payment. */
+  extraHour?: boolean
 }

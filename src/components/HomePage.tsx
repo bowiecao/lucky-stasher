@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { defaultSearch, useNav } from '../App'
 import { POPULAR } from '../lib/data'
-import { REWARDS } from '../lib/luckyPicker'
+import { PRIZES } from '../lib/luckyPicker'
 import { actions, useStore } from '../lib/store'
 import FakeMap from './FakeMap'
 import SearchBar from './SearchBar'
@@ -10,7 +10,7 @@ import { Clover, ShieldIcon, Star, btn } from './ui'
 export default function HomePage() {
   const { go } = useNav()
   const [s, setS] = useState(defaultSearch)
-  const discount = useStore((st) => actions.activeDiscount(st))
+  const discount = useStore((st) => actions.activePrize(st))
   const valid = s.city.trim() && new Date(s.pickUp) > new Date(s.dropOff)
 
   return (
@@ -25,7 +25,7 @@ export default function HomePage() {
           {discount && (
             <div className="mt-6 flex items-center gap-3 rounded-2xl border border-gold-400/60 bg-gold-50 px-4 py-3 text-sm text-blue-950 animate-fade-up">
               <Clover className="h-5 w-5 shrink-0 text-green-600" />
-              <span><b>Welcome back!</b> Your Lucky Stash reward — <b>{REWARDS[discount.type].title.toLowerCase()}</b> — is applied automatically at checkout.</span>
+              <span><b>Welcome back!</b> The prize you won — <b>{PRIZES[discount.type].title.toLowerCase()}</b> — is applied automatically at checkout.</span>
             </div>
           )}
 
