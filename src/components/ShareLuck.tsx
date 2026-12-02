@@ -12,7 +12,7 @@ export default function ShareLuck({ draw, className }: { draw: Draw; className: 
   const prize = draw.prize ? PRIZES[draw.prize] : undefined
 
   async function share() {
-    const url = window.location.origin
+    const url = window.location.origin + import.meta.env.BASE_URL // includes /lucky-stasher/ on Pages
     const text = `I just won ${prize ? prize.title.toLowerCase() : 'a Lucky Stash'} on Stasher 🍀 Store your bags and try your luck:`
     let msg = 'Link copied — paste it anywhere to share.'
     try {
